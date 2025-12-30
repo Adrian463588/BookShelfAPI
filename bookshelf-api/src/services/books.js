@@ -1,168 +1,162 @@
-const BooksModel = require("../models/books");
-const { isValidName, isValidReadPage } = require("../utils/helpers");
+const {
+  addBook,
+  getAllBooks,
+  getBookById,
+  updateBook,
+  deleteBook,
+  filterBooks,
+  transformBooksResponse,
+} = require("../models/books");
 
 /**
  * Service untuk menambah buku baru
  * @param {object} bookData - Data buku
- * @returns {object} Result dengan status dan data atau error message
+ * @returns {object} Result object dengan status, message, dan data
  */
 const addBookService = (bookData) => {
-  // Validasi name
-  if (!isValidName(bookData.name)) {
+  // Validasi: name harus ada
+  if (!bookData.name) {
     return {
       status: "fail",
-      statusCode: 400,
       message: "Gagal menambahkan buku. Mohon isi nama buku",
+      statusCode: 400,
     };
   }
 
-  // Validasi readPage tidak lebih besar dari pageCount
-  if (
-    bookData.pageCount &&
-    bookData.readPage &&
-    !isValidReadPage(bookData.readPage, bookData.pageCount)
-  ) {
+  // Validasi: readPage tidak boleh lebih besar dari pageCount
+  if (bookData.readPage > bookData.pageCount) {
     return {
       status: "fail",
-      statusCode: 400,
       message:
         "Gagal menambahkan buku. readPage tidak boleh lebih besar dari pageCount",
+      statusCode: 400,
     };
   }
 
-  const book = BooksModel.addBook(bookData);
-
+  const book = addBook(bookData);
   return {
     status: "success",
-    statusCode: 201,
     data: {
       bookId: book.id,
     },
+    statusCode: 201,
   };
 };
 
 /**
- * Service untuk mendapatkan semua buku dengan filter
- * @param {object} filters - Filter criteria
- * @returns {object} Result dengan list buku
+ * Service untuk mengambil semua buku dengan filter optional
+ * @param {object} filters - Filter criteria (name, reading, finished)
+ * @returns {object} Result object dengan status, data
  */
-const getBooksService = (filters = {}) => {
-  let books = BooksModel.getAllBooks();
+const getBooksService = (filters) => {
+  let books = getAllBooks();
 
   // Apply filters jika ada
   if (Object.keys(filters).length > 0) {
-    books = BooksModel.filterBooks(filters);
+    books = filterBooks(filters);
   }
 
-  // Map ke format response (hanya id, name, publisher)
-  const bookList = books.map((book) => ({
-    id: book.id,
-    name: book.name,
-    publisher: book.publisher,
-  }));
+  // Transform response: hanya id, name, publisher
+  const transformedBooks = transformBooksResponse(books);
 
   return {
     status: "success",
-    statusCode: 200,
     data: {
-      books: bookList,
+      books: transformedBooks,
     },
+    statusCode: 200,
   };
 };
 
 /**
- * Service untuk mendapatkan detail buku
+ * Service untuk mengambil detail buku berdasarkan ID
  * @param {string} bookId - ID buku
- * @returns {object} Result dengan detail buku atau error
+ * @returns {object} Result object dengan status, message, dan data
  */
 const getBookDetailService = (bookId) => {
-  const book = BooksModel.getBookById(bookId);
+  const book = getBookById(bookId);
 
   if (!book) {
     return {
       status: "fail",
-      statusCode: 404,
       message: "Buku tidak ditemukan",
+      statusCode: 404,
     };
   }
 
   return {
     status: "success",
-    statusCode: 200,
     data: {
       book,
     },
+    statusCode: 200,
   };
 };
 
 /**
- * Service untuk update buku
+ * Service untuk mengupdate buku berdasarkan ID
  * @param {string} bookId - ID buku
  * @param {object} bookData - Data buku yang diupdate
- * @returns {object} Result dengan status update atau error
+ * @returns {object} Result object dengan status, message
  */
 const updateBookService = (bookId, bookData) => {
-  // Validasi name
-  if (!isValidName(bookData.name)) {
+  // Validasi: name harus ada
+  if (!bookData.name) {
     return {
       status: "fail",
-      statusCode: 400,
       message: "Gagal memperbarui buku. Mohon isi nama buku",
+      statusCode: 400,
     };
   }
 
-  // Validasi readPage tidak lebih besar dari pageCount
-  if (
-    bookData.pageCount &&
-    bookData.readPage &&
-    !isValidReadPage(bookData.readPage, bookData.pageCount)
-  ) {
+  // Validasi: readPage tidak boleh lebih besar dari pageCount
+  if (bookData.readPage > bookData.pageCount) {
     return {
       status: "fail",
-      statusCode: 400,
       message:
         "Gagal memperbarui buku. readPage tidak boleh lebih besar dari pageCount",
+      statusCode: 400,
     };
   }
 
-  // Update buku
-  const updatedBook = BooksModel.updateBook(bookId, bookData);
+  // Check apakah buku ada
+  const book = updateBook(bookId, bookData);
 
-  if (!updatedBook) {
+  if (!book) {
     return {
       status: "fail",
-      statusCode: 404,
       message: "Gagal memperbarui buku. Id tidak ditemukan",
+      statusCode: 404,
     };
   }
 
   return {
     status: "success",
-    statusCode: 200,
     message: "Buku berhasil diperbarui",
+    statusCode: 200,
   };
 };
 
 /**
- * Service untuk delete buku
+ * Service untuk menghapus buku berdasarkan ID
  * @param {string} bookId - ID buku
- * @returns {object} Result dengan status delete atau error
+ * @returns {object} Result object dengan status, message
  */
 const deleteBookService = (bookId) => {
-  const isDeleted = BooksModel.deleteBook(bookId);
+  const isDeleted = deleteBook(bookId);
 
   if (!isDeleted) {
     return {
       status: "fail",
-      statusCode: 404,
       message: "Buku gagal dihapus. Id tidak ditemukan",
+      statusCode: 404,
     };
   }
 
   return {
     status: "success",
-    statusCode: 200,
     message: "Buku berhasil dihapus",
+    statusCode: 200,
   };
 };
 

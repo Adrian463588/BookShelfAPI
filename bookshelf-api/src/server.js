@@ -19,22 +19,6 @@ const initServer = async () => {
   // Register routes
   server.route(routes);
 
-  // Handle 404
-  server.ext("onPreResponse", (request, h) => {
-    const { response } = request;
-
-    if (response.statusCode === 404) {
-      return h
-        .response({
-          status: "fail",
-          message: "Route tidak ditemukan",
-        })
-        .code(404);
-    }
-
-    return h.continue;
-  });
-
   // Start server
   await server.start();
   console.log(`Server berjalan di ${server.info.uri}`);

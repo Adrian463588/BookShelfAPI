@@ -1,4 +1,4 @@
-const BooksService = require("../services/books");
+const BooksService = require('../services/books');
 
 /**
  * Handler untuk POST /books
@@ -8,10 +8,9 @@ const BooksService = require("../services/books");
  */
 const addBookHandler = (request, h) => {
   const { payload } = request;
-
   const result = BooksService.addBookService(payload);
 
-  if (result.status === "fail") {
+  if (result.status === 'fail') {
     return h
       .response({
         status: result.status,
@@ -23,7 +22,7 @@ const addBookHandler = (request, h) => {
   return h
     .response({
       status: result.status,
-      message: "Buku berhasil ditambahkan",
+      message: 'Buku berhasil ditambahkan',
       data: result.data,
     })
     .code(result.statusCode);
@@ -60,7 +59,6 @@ const getBooksHandler = (request, h) => {
   }
 
   const result = BooksService.getBooksService(filters);
-
   return h.response(result).code(result.statusCode);
 };
 
@@ -73,10 +71,9 @@ const getBooksHandler = (request, h) => {
 const getBookDetailHandler = (request, h) => {
   const { params } = request;
   const { bookId } = params;
-
   const result = BooksService.getBookDetailService(bookId);
 
-  if (result.status === "fail") {
+  if (result.status === 'fail') {
     return h
       .response({
         status: result.status,
@@ -97,10 +94,9 @@ const getBookDetailHandler = (request, h) => {
 const updateBookHandler = (request, h) => {
   const { params, payload } = request;
   const { bookId } = params;
-
   const result = BooksService.updateBookService(bookId, payload);
 
-  if (result.status === "fail") {
+  if (result.status === 'fail') {
     return h
       .response({
         status: result.status,
@@ -112,7 +108,7 @@ const updateBookHandler = (request, h) => {
   return h
     .response({
       status: result.status,
-      message: result.message,
+      message: 'Buku berhasil diperbarui',
     })
     .code(result.statusCode);
 };
@@ -126,10 +122,9 @@ const updateBookHandler = (request, h) => {
 const deleteBookHandler = (request, h) => {
   const { params } = request;
   const { bookId } = params;
-
   const result = BooksService.deleteBookService(bookId);
 
-  if (result.status === "fail") {
+  if (result.status === 'fail') {
     return h
       .response({
         status: result.status,
@@ -141,7 +136,7 @@ const deleteBookHandler = (request, h) => {
   return h
     .response({
       status: result.status,
-      message: result.message,
+      message: 'Buku berhasil dihapus',
     })
     .code(result.statusCode);
 };

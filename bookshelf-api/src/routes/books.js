@@ -1,34 +1,37 @@
-const BooksHandler = require("../handler/books");
+const {
+  addBookHandler,
+  getBooksHandler,
+  getBookDetailHandler,
+  updateBookHandler,
+  deleteBookHandler,
+} = require("../handler/books");
 
-/**
- * Routes untuk Books API
- */
-const booksRoutes = [
+const routes = [
   {
     method: "POST",
     path: "/books",
-    handler: BooksHandler.addBookHandler,
+    handler: addBookHandler,
   },
   {
     method: "GET",
     path: "/books",
-    handler: BooksHandler.getBooksHandler,
+    handler: getBooksHandler,
   },
   {
     method: "GET",
     path: "/books/{bookId}",
-    handler: BooksHandler.getBookDetailHandler,
+    handler: getBookDetailHandler,
   },
   {
     method: "PUT",
     path: "/books/{bookId}",
-    handler: BooksHandler.updateBookHandler,
+    handler: updateBookHandler,
   },
   {
     method: "DELETE",
     path: "/books/{bookId}",
-    handler: BooksHandler.deleteBookHandler,
+    handler: deleteBookHandler,
   },
 ];
 
-module.exports = booksRoutes;
+module.exports = routes;

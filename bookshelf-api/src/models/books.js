@@ -130,6 +130,26 @@ const filterBooks = (filters) => {
   return result;
 };
 
+/**
+ * Transform books untuk response - hanya id, name, publisher
+ * @param {array} booksList - Daftar buku
+ * @returns {array} Buku dengan hanya id, name, publisher
+ */
+const transformBooksResponse = (booksList) => {
+  return booksList.map((book) => ({
+    id: book.id,
+    name: book.name,
+    publisher: book.publisher,
+  }));
+};
+
+/**
+ * Reset semua buku (untuk testing)
+ */
+const resetBooks = () => {
+  books = [];
+};
+
 module.exports = {
   addBook,
   getAllBooks,
@@ -137,4 +157,6 @@ module.exports = {
   updateBook,
   deleteBook,
   filterBooks,
+  transformBooksResponse,
+  resetBooks,
 };
